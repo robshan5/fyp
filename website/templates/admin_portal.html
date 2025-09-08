@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Admin Portal{% endblock %}
+
+{% block content %}
+<div class='container'>
+
+    <div class='left'>
+        <h1>Students Overview</h1>
+        <div style='text-align:center;'>
+            <h4 style='text-align:left'>Add new student csv (Header: firstName, lastName, id)</h4>
+            <form method="post" enctype="multipart/form-data" action='{{ url_for('views.upload_csv')}}' class='input-group mb-3'>
+                <input id="formFile" type="file" name='file' class='form-control' required>
+                <button type='submit' name='upload' class='btn btn-info'>Upload</button>
+            </form>
+            <p style='text-align:left'></p>
+                </br>
+            <form method='POST' action='{{url_for('auth.signUp')}}'>
+                <button type='submit' name='sign-up' value='sign-up' class='btn btn-primary'>Create New User</button>
+                <a href='{{url_for('auth.change_password')}}' class='btn btn-warning'>Change Password</a>
+                </br> </br>
+            </form>
+        </div>
+
+        <!-- students with no supervisors -->
+        <div class="card-body">
+            <ul class="list-group list-group-flush list" style='max-height:55vh;'>
+                <h5 class="card-title mb-3">Students Without a Supervisor</h5>
+                {% if no_supervisor %}
+                {% for s in no_supervisor %}
+                <li class="list-group-item d-flex justify-content-between align-items-center" style='background-color:#f5f5f5'>
+                    <span class="small text-capitalize">{{ s.firstName }} {{ s.lastName}}: {{s.ulID}}</span>
+                    {% if s in no_requests %}
+                    <span class="badge text-bg-secondary">No requests sent</span>
+                    {% endif %}
+                </li>
+                {% endfor %}
+                {% else %}
+                    <p class="text-muted mb-0">Great! Everyone has a supervisor.</p>
+                {% endif %}
+            </ul>
+        </div>
+
+        <div class='delete'>
+            <button type='submit' name='upload' class='btn btn-danger' onclick='showAlert()'>Delete all Students</button>
+        </div>
+    </div>
+
+
+    <!-- All students -->
+    <div class='card-body list' style='max-height:70vh;'>
+        <h5 class="card-title mb-3">Students – Request Summary</h5>
+        <div class="table-responsive">
+            <table class="table table-sm align-middle">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th class="text-end">Supervisor</th>
+                        <th class="text-end">Total</th>
+                        <th class="text-end">Rejected</th>
+                        <th class="text-end">Pending</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stu, total, rejected, pending, sup in students %}
+                    <tr>
+                        <td class="text-capitalize">{{ stu.firstName }} {{ stu.lastName }}: {{ stu.ulID }}</td>
+                        <td class="text-capitalize">
+                        <select class="btn btn-light dropdown-toggle" aria-expanded="false">
+                        {% for supervisor, status in sup %}
+                        {% if status == "accepted" %}
+                            <option class='text-capitalize' selected>{{ supervisor.firstName or "" }} {{ supervisor.lastName or "" }} ({{ status or "" }})</option>
+                        {% elif status != 'unavailable' %}
+                            <option class='text-capitalize'>{{ supervisor.firstName or "" }} {{ supervisor.lastName or "" }} ({{ status or "" }})</option>
+                        {% endif %}
+                        {% endfor %}
+                        </select>
+                        </td>
+                        <td class="text-end">{{ total or 0 }}</td>
+                        <td class="text-end">{{ rejected or 0 }}</td>
+                        <td class="text-end">{{ pending or 0 }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- Supervisor Section -->
+<hr/>
+<div class='container'>
+    <div>
+        <h1>Supervisors Overview</h1>
+
+        <!-- min and max students -->
+        <form method='POST' action='{{ url_for('views.minmax') }}'>
+            <label>Maximum number of students</label>
+            <input name='max' type='number' class='form-control' value={{ user.maxStudents }}></br>
+            <label>Minimum number of students</label>
+            <input name='min' type='number' class='form-control' value={{ user.minStudents }}>
+            </br>
+            <button class='btn btn-primary auto p-2 ml-2'>Update</button>
+        </form></br></br>
+
+        <!-- supervisor table -->
+        <div class='left list' style='max-height:45vh;'>
+            <table class='table table-sm align-middle'>
+                <thead>
+                    <tr>
+                        <th>Supervisor</th>
+                        <th>Accepted Students</th>
+                        <th>Acceptance Limit</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for supervisor, students in accepted_students %}
+                        <tr>
+                            <td class='text-capitalize'>{{ supervisor.firstName }} {{ supervisor.lastName }}</td>
+                            <td>
+                                <select class="btn btn-light dropdown-toggle" aria-expanded="false">
+                                    <option selected>--Students--<option>
+                                    {% for student in students %}
+                                    {% if student.firstName and student.lastName %}
+                                        <option class='text-capitalize' disabled>{{student.firstName}} {{student.lastName}}<option>
+                                    {% endif %}
+                                    {% endfor %}
+                                </select>
+                            </td>
+                            <td>
+                                <form method='POST' action='{{ url_for('views.changeLimit') }}'>
+                                    <input name='numAccepting' type='number' value={{ supervisor.numAccepting }}>
+                                <button class='btn btn-primary auto p-2 ml-2' name='supervisor' value={{ supervisor.id }}>Change Limit</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <a href='{{ url_for('views.matches') }}' class='btn btn-success'> Download CSV </a>
+        </div>
+    </div>
+
+    <!-- supervisors bar chart -->
+    <div class="row g-4 right list" style='flex:3;height:60vh'>
+        <div class="col-12 col-lg-15">
+            <h5 class="card-title mb-3">Supervisor Requests & Acceptances</h5>
+            <div class="chart-wrap">
+                <canvas id="supChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+<script>
+    const supFirst = {{ supervisors | map(attribute='0.firstName') |  list | tojson }};
+    const supLast = {{ supervisors | map(attribute='0.lastName') |  list | tojson }};
+    const supName = supFirst.map((name, index) => name + ' ' + supLast[index]);
+    const supMax = {{ supervisors | map(attribute=0) | map(attribute='numAccepting') | list}};
+    const supTotals = {{ supervisors | map(attribute=1) | list | tojson }};
+    const supAccepted = {{ supervisors | map(attribute=2) | list | tojson }};
+    const supRejected = {{ supervisors | map(attribute=3) | list | tojson }};
+    const supPending = {{ supervisors | map(attribute=4) | list | tojson }};
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}super

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <link
+            rel="stylesheet"
+            href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css"
+            integrity="sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh"
+            crossorigin="anonymous"
+        />
+        <link
+            rel="stylesheet"
+            href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css"
+            crossorigin="anonymous"
+        />
+        <link rel="stylesheet" href="static/styles.css">
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+        <link rel='icon' href='https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Fwww.atlanticbridge.com%2Fwp-content%2Fuploads%2F2020%2F09%2Fcrest-ul-transparent.png&f=1&nofb=1&ipt=9e7732f4566cbe0d929022a2a3c9693d6ccde10dbf5beec64c72ef8a62a4bad0'>
+
+        <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+        <title>{% block title %}Home{% endblock %}</title>
+    </head>
+    <body>
+        <nav class="navbar navbar-expand-lg navbar-dark " style='background-color:#002c1e'>
+            <img src="https://www.timetable.ul.ie/Images/Image-UL_Logo_Long.png" alt="Logo" width="200" height="90">
+            <div style='width:1vw'> </div>
+            <h1 class='title'>CSIS FYP Applications</h1>
+            <div style='width:1vw'> </div>
+            <div style='align-items:right;'>
+            {% if user.is_authenticated %}
+                <button
+                    class='navbar-toggler'
+                    type='button'
+                    data-toggle='collapse'
+                    data-target='#navbar' >
+                    <span class='navbar-toggler-icon'></span>
+                </button>
+                <div class='collapse navbar-collapse' id='navbar'>
+                    <div class='navbar-nav'>
+                        <a class='nav-item nav-link text-capitalize' id='name'>{{user.firstName}} {{user.lastName}} ({{user.ulID}})</a>
+                    </div>
+                    <div style='width:1vw'> </div>
+                    <div class='navbar-nav'>
+                        <a class='nav-item nav-link' id='logout' href='/logout'>Logout</a>
+                    </div>
+                </div>
+            {% endif %}
+            </div>
+        </nav>
+        </br>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        {% if category == 'error' %}
+        <div class='alert alert-danger alter-dismissable fade show' role='alert'>
+            {{ message }}
+            <button type='button' class='close' data-dismiss='alert'>
+                <span aria-hidden='true'>&times;</span>
+            </button>
+        </div>
+        {% else %}
+        <div class='alert alert-success alter-dismissable fade show' role='alert'>
+            {{ message }}
+            <button type='button' class='close' data-dismiss='alert'>
+                <span aria-hidden='true'>&times;</span>
+            </button>
+        </div>
+        {% endif %}
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        {% block content %}
+        {% endblock %}
+
+
+        <script
+        src="https://code.jquery.com/jquery-3.2.1.slim.min.js"
+        integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN"
+        crossorigin="anonymous"
+    ></script>
+        <script
+        src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"
+        integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q"
+        crossorigin="anonymous"
+    ></script>
+        <script
+        src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"
+        integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl"
+        crossorigin="anonymous"
+    ></script>
+
+        <script
+        type="text/javascript"
+        src='{{ url_for("static", filename="index.js") }}'
+        ></script>
+    </body>
+</html>

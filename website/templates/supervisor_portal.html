@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Supervisor Portal{% endblock %}
+
+{% block content %}
+    <h1 align='center'>Supervisor Section</h1>
+<div class="container">
+    <div class="left">
+        <div>
+            <form method='POST'>
+                <div>
+                    <h3>Add research fields</h3>
+                    <textarea name='research' id='research' class='form-control' value={{ user.about }}>{{ user.about }}</textarea>
+                </div>
+                </br>
+                <div>
+                    <h3>Number of Students to Accept: {{ admin.minStudents }} - {{ admin.maxStudents }}</h3>
+                    <input name='numAccepting' type='number' class='form-control' value={{ user.numAccepting }} min={{ lower_lim }} max={{ admin.maxStudents }}>
+                </div>
+                <br/>
+                <div align='center'>
+                    <button type='submit' class='btn btn-primary'>Update</button>
+                </div>
+                <br/>
+            </form>
+        </div>
+
+        <div class='list overflow-auto' style='height:45vh'>
+            <h2> Requesting Students </h2>
+            <ul class='list-group list-group-flush' id='students'>
+                {% for student in students %}
+                {% if student[1] == "pending" %}
+                    <li class='list-group-item' style="background-color:#f5f5f5">
+                    <form method='POST' action="{{ url_for("views.decision") }}">
+                        <div class='d-flex overflow-auto'>
+                        <a class='mr-auto p-2 text-capitalize'>{{ student[0].firstName }} {{ student[0].lastName}}: {{ student[0].ulID }}</a>
+                            <input type='hidden' value={{ student[0].id }} name='student_id'>
+                            <input type='hidden' value={{ accept_count }} name='accept_count'>
+                            {% if student[0].application %}
+                            <button type="submit" name="action" value="application" class="btn btn-primary auto p-2">Application</button>
+                            {% endif %}
+                            <button type="submit" name="action" value="accept" class="btn btn-success auto p-2 ml-2" aria-expanded='false'>Accept</button>
+                            <button type="submit" name="action" value="reject" class="btn btn-danger auto p-2 ml-2" aria-expanded='false'>Reject</button>
+                        </div>
+                    </form>
+                </li>
+                {% endif %}
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <div class="right">
+        <div class="list overflow-auto">
+        {% if lower_lim != 0 %}
+        <h2> Accepted Students: {{ accept_count }} accepted </h2>
+        {% else %}
+        <h2> Accepted Students: {{ accept_count }} accepted</h2>
+        {% endif %}
+            <ul class='list-group list-group-flush' id='students'>
+                {% for student in students %}
+                {% if student[1] == "accepted" %}
+                <li class='list-group-item' style="background-color:#f5f5f5">
+                    <form method='POST' action='{{ url_for('views.undo') }}'>
+                        <div class='d-flex'>
+                            <a class='p-2 text-capitalize'>{{ student[0].firstName }} {{ student[0].lastName}}: {{ student[0].ulID }}</a>
+                            <input type='hidden' value={{student[0].id}} name="student_id">
+                            <button class="btn btn-info ml-auto p-2">Undo</button>
+                        </div>
+                    </form>
+                </li>
+                {% endif %}
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="list overflow-auto">
+            <h2> Rejected Students </h2>
+            <ul class='list-group list-group-flush' id='students'>
+                {% for student in students %}
+                {% if student[1] == "rejected" %}
+                <li class='list-group-item' style="background-color:#f5f5f5">
+                    <form method='POST' action='{{ url_for('views.undo') }}'>
+                        <div class='d-flex'>
+                            <a class='p-2 text-capitalize'>{{ student[0].firstName }} {{ student[0].lastName}}: {{ student[0].ulID }}</a>
+                            <input type='hidden' value={{student[0].id}} name="student_id">
+                            <button class="btn btn-info ml-auto p-2">Undo</button>
+                        </div>
+                    </form>
+                </li>
+                {% endif %}
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

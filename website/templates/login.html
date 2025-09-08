@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+    {% block title %}Student Portal{% endblock %}
+
+    {% block content %}
+        <div class='container'>
+            <div class='list'>
+                <h3 align='center'>Log In</h3>
+                <form method="POST">
+                    <div class='form-group'>
+                        <label for="id">ID Number</label>
+                        <input type="text" class='form-control' name='id' placeholder='Enter UL ID' required/>
+                    </div>
+                    <div class='form-group'>
+                        <label for="password">Password</label>
+                        <input type="password" class='form-control' name='password' placeholder='Enter password (same password as your pc login)' required/>
+                    </div>
+                    <br />
+                    <button type='submit' class='btn btn-primary'>Log In</button>
+                    <a href='{{ url_for('auth.studentSignUp') }}' class='btn btn-secondary'>Sign Up</a>
+                </form>
+                <form method='POST' action=>
+                </form>
+            </div>
+        </div>
+    {% endblock %}
